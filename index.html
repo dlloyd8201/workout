@@ -1,0 +1,361 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Golf Mobility & Upper Body Plan</title>
+<style>
+:root{--bg:#f6f4ef;--card:#fff;--ink:#1d1d1f;--muted:#6b6b70;--accent:#1f7a4d;--accent2:#c2410c;--line:#e6e2d8}
+*{box-sizing:border-box}
+body{margin:0;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;background:var(--bg);color:var(--ink)}
+.wrap{max-width:520px;margin:0 auto;padding:16px}
+h1{font-size:22px;margin:4px 0 2px}
+.sub{color:var(--muted);font-size:14px;margin-bottom:14px;line-height:1.4}
+.week{display:grid;grid-template-columns:repeat(7,1fr);gap:6px}
+.day{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px 2px;text-align:center;cursor:pointer;font:inherit;color:inherit}
+.day b{display:block;font-size:14px}
+.day small{display:block;font-size:10px;color:var(--muted);margin-top:4px;text-transform:uppercase;letter-spacing:.3px}
+.day.lift{border-color:#bfe3cf}
+.day.stretch{border-color:#f3d2b6}
+.day.rest{opacity:.5;padding:12px 2px;border:1px dashed var(--line);border-radius:12px;background:transparent;text-align:center}
+.day.rest b{display:block;font-size:14px}
+.day.rest small{display:block;font-size:10px;color:var(--muted);margin-top:4px;text-transform:uppercase}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px;margin-top:14px}
+.btn{font:inherit;border:0;border-radius:12px;padding:14px 16px;font-size:16px;font-weight:600;width:100%;cursor:pointer;background:var(--accent);color:#fff}
+.btn.sec{background:#eceae3;color:var(--ink)}
+.btn.warn{background:var(--accent2)}
+.row{display:flex;gap:8px;margin-top:8px}
+.row .btn{flex:1;padding:12px 10px;font-size:14px}
+.bar{height:6px;background:var(--line);border-radius:4px;overflow:hidden;margin:8px 0}
+.bar i{display:block;height:100%;width:0;background:var(--accent);transition:width .3s}
+.pic{width:100%;aspect-ratio:1/1;object-fit:contain;background:#fbfaf6;border-radius:12px;border:1px solid var(--line);display:block;margin-top:10px}
+.tag{display:inline-block;font-size:12px;background:#eef6f1;color:var(--accent);padding:3px 8px;border-radius:99px;margin-right:6px}
+.tag.tool{background:#f4f1ea;color:var(--muted)}
+.act{font-size:18px;font-weight:700;margin:10px 0 2px}
+.presc{font-size:15px;font-weight:600;color:var(--ink)}
+.mv{font-size:15px;line-height:1.45;margin-top:10px}
+.mv b{color:var(--accent2)}
+.cue{color:var(--muted);font-size:14px;line-height:1.45;margin-top:6px}
+.timer{font-size:44px;font-weight:700;text-align:center;font-variant-numeric:tabular-nums;margin:10px 0 4px;color:var(--accent2)}
+.list{list-style:none;padding:0;margin:8px 0 0}
+.list li{display:flex;justify-content:space-between;gap:8px;padding:10px 4px;border-top:1px solid var(--line);font-size:15px;cursor:pointer}
+.list li.cur{color:var(--accent);font-weight:700}
+.list li.done{color:var(--muted)}
+.list li.done span:first-child{text-decoration:line-through}
+.hidden{display:none !important}
+.top{display:flex;justify-content:space-between;align-items:center;font-size:14px;color:var(--muted);margin-top:4px}
+.linkbtn{background:none;border:0;color:var(--accent);font:inherit;font-size:14px;cursor:pointer;padding:4px 0;font-weight:600}
+.note{font-size:14px;color:var(--muted);line-height:1.5}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <div id="home">
+    <h1>Golf Mobility &amp; Upper Body</h1>
+    <div class="sub">Tap a day to open its first exercise. When you finish one, the next one pops up.</div>
+    <div class="week" id="week"></div>
+
+    <div class="card">
+      <div class="act" style="margin-top:0;font-size:16px">This week</div>
+      <ul class="list" id="legend"></ul>
+    </div>
+
+    <div class="card note">
+      <b>Equipment:</b> dumbbells, flat and incline bench, cable station with handle, rope and bar, resistance band, foam roller, 2 yoga blocks. No barbell.<br><br>
+      <b>Reading the pictures:</b> each one shows the start and finish of the movement. The Movement line tells you which way to go. Pick weights where the last 2 reps are hard but clean.
+    </div>
+  </div>
+
+  <div id="player" class="hidden">
+    <div class="top">
+      <button class="linkbtn" onclick="goHome()">&larr; Week</button>
+      <span id="dayName"></span>
+    </div>
+    <div class="bar"><i id="prog"></i></div>
+    <div class="top">
+      <span id="counter"></span>
+      <button class="linkbtn" id="toggleList">Exercise list</button>
+    </div>
+    <ul class="list hidden" id="list"></ul>
+
+    <div class="card">
+      <div><span class="tag" id="grp"></span><span class="tag tool" id="tool"></span></div>
+      <img class="pic" id="pic" alt="">
+      <div class="act" id="name"></div>
+      <div class="presc" id="prescr"></div>
+      <div class="mv"><b>Movement:</b> <span id="action"></span></div>
+      <div class="cue" id="cue"></div>
+      <div class="timer hidden" id="timer"></div>
+      <div id="ctrl" style="margin-top:12px"></div>
+    </div>
+  </div>
+
+</div>
+
+<script>
+const ORDER=['Mon','Tue','Wed','Thu','Fri','Sat','Sun'];
+
+const PLAN={
+  Mon:{name:'Chest & Shoulders',type:'lift',items:[
+    {ex:'M1',sets:2,reps:'6 each side'},
+    {ex:'M2',sets:2,reps:'8 each side'},
+    {ex:'M6',sets:2,reps:'15'},
+    {ex:'S1',sets:3,reps:'8–10',rest:90},
+    {ex:'S2',sets:3,reps:'8–10',rest:90},
+    {ex:'S3',sets:3,reps:'12',rest:60},
+    {ex:'S4',sets:3,reps:'8–10',rest:90},
+    {ex:'S5',sets:3,reps:'12–15',rest:60},
+    {ex:'S6',sets:3,reps:'10 each side',rest:60}
+  ]},
+  Tue:{name:'Roll & Release',type:'stretch',items:[
+    {ex:'R1',sets:1,hold:60,side:'each leg'},
+    {ex:'R2',sets:1,hold:60,side:'each side'},
+    {ex:'R3',sets:1,hold:60},
+    {ex:'R10',sets:1,hold:45,side:'each side'},
+    {ex:'R4',sets:1,hold:60}
+  ]},
+  Wed:{name:'Back & Hips',type:'lift',items:[
+    {ex:'M2',sets:2,reps:'8 each side'},
+    {ex:'M3',sets:2,reps:'8, 3-second pause at bottom'},
+    {ex:'S7',sets:3,reps:'10',rest:90},
+    {ex:'S8',sets:3,reps:'10',rest:90},
+    {ex:'S9',sets:3,reps:'10',rest:90},
+    {ex:'S10',sets:3,reps:'15',rest:60},
+    {ex:'S11',sets:3,reps:'10 each side',rest:60}
+  ]},
+  Thu:{name:'Hips, Calves & Open',type:'stretch',items:[
+    {ex:'R8',sets:1,hold:60,side:'each leg'},
+    {ex:'M2',sets:1,reps:'10 slow reps each side'},
+    {ex:'R6',sets:1,hold:60},
+    {ex:'R9',sets:1,hold:60},
+    {ex:'R7',sets:2,hold:30,side:'each side'}
+  ]},
+  Fri:{name:'Shoulders & Back',type:'lift',items:[
+    {ex:'M1',sets:2,reps:'6 each side'},
+    {ex:'M6',sets:2,reps:'15'},
+    {ex:'S4',sets:3,reps:'8',rest:90},
+    {ex:'S5',sets:3,reps:'12',rest:60},
+    {ex:'S14',sets:3,reps:'12',rest:60},
+    {ex:'S7',sets:3,reps:'10',rest:90},
+    {ex:'S8',sets:3,reps:'10',rest:90},
+    {ex:'S10',sets:3,reps:'15',rest:60}
+  ]},
+  Sat:{name:'Golf Power & Full Body',type:'lift',items:[
+    {ex:'M3',sets:2,reps:'8'},
+    {ex:'M2',sets:2,reps:'8 each side'},
+    {ex:'S17',sets:3,reps:'8 each side',rest:90},
+    {ex:'S9',sets:3,reps:'10',rest:90},
+    {ex:'S3',sets:3,reps:'12',rest:60},
+    {ex:'S11',sets:3,reps:'10 each side',rest:60},
+    {ex:'S6',sets:3,reps:'10 each side',rest:60}
+  ]},
+  Sun:{name:'Rest',type:'rest',items:[]}
+};
+
+const EX={
+  M1:{name:'Half-kneeling hip flexor reach',group:'Mobility',tool:'Bodyweight',
+    action:'Reach both arms overhead, then lower. Push the hips gently forward.',
+    cue:'Squeeze the back glute and keep ribs down so the stretch goes into the front of the hip.'},
+  M2:{name:'Quadruped T-spine rotation',group:'Mobility',tool:'Bodyweight',
+    action:'Start with one hand under the chest. Rotate and reach that arm up toward the ceiling.',
+    cue:'Follow the reaching hand with your eyes. Hips stay still; the movement comes from the upper back.'},
+  M3:{name:'Goblet squat hold',group:'Mobility',tool:'Dumbbell',
+    action:'Hold one dumbbell at the chest. Sit the hips down and back until thighs are near parallel.',
+    cue:'Heels down, chest tall, elbows inside the knees. Pause 3 seconds at the bottom and breathe.'},
+  M6:{name:'Band pull-apart',group:'Mobility',tool:'Resistance band',
+    action:'Arms straight at shoulder height. Pull the band apart and back toward you.',
+    cue:'Keep elbows straight and shoulders away from the ears. Squeeze the shoulder blades together.'},
+  S1:{name:'Dumbbell bench press',group:'Chest',tool:'Bench + dumbbells',
+    action:'Press the dumbbells up over the chest until arms are straight. Lower to chest level under control.',
+    cue:'Feet flat, shoulder blades pinched, elbows about 45° from the body. Wrists stacked over elbows.'},
+  S2:{name:'Incline dumbbell press',group:'Chest',tool:'Incline bench + dumbbells',
+    action:'Press the dumbbells up over the upper chest, then lower slowly until elbows are level with the bench.',
+    cue:'Bench at 30–45°. Keep shoulder blades on the bench. Don’t let elbows flare past 90°.'},
+  S3:{name:'Cable chest fly (low to high)',group:'Chest',tool:'Cable machine',
+    action:'Start with the handles low in front. Sweep up and together in an arc to chest height.',
+    cue:'Keep a soft bend in the elbows. Squeeze the chest at the top and control the return.'},
+  S4:{name:'Dumbbell shoulder press',group:'Shoulders',tool:'Bench + dumbbells',
+    action:'Press from ear level straight up until arms are fully extended. Lower back to ear level.',
+    cue:'Sit tall on a bench with back support, or stand. Brace your core; don’t arch the low back.'},
+  S5:{name:'Dumbbell lateral raise',group:'Shoulders',tool:'Dumbbells',
+    action:'Raise both dumbbells out to the sides to shoulder height, then lower slowly.',
+    cue:'Lead with the elbows, slight bend. Stop at shoulder height; no swinging.'},
+  S6:{name:'Pallof press',group:'Core · Golf',tool:'Cable machine',
+    action:'Hold the handle at the chest and press straight out in front. Resist the cable pulling you sideways.',
+    cue:'Stand side-on to the cable. Hips and shoulders stay square. Return slowly.'},
+  S7:{name:'Lat pulldown',group:'Back',tool:'Cable machine',
+    action:'Pull the bar down to upper chest, elbows driving down and back. Let it rise slowly.',
+    cue:'Chest proud, slight lean back. Pull to the collarbone, not behind the neck.'},
+  S8:{name:'Bent-over dumbbell row',group:'Back',tool:'Dumbbells',
+    action:'Hinge to about 40° with arms hanging. Pull the elbows back toward your hips.',
+    cue:'Flat back, neck long. Squeeze the shoulder blades at the top and control the lowering.'},
+  S9:{name:'Dumbbell Romanian deadlift',group:'Hips · Golf',tool:'Dumbbells',
+    action:'Push the hips straight back with a flat back. Dumbbells slide down the front of the thighs.',
+    cue:'Soft knees, feel the hamstring stretch. Drive the hips forward to stand tall.'},
+  S10:{name:'Face pull',group:'Shoulders · Back',tool:'Cable + rope',
+    action:'Pull the rope toward your face, elbows high and wide. Finish with hands beside your ears.',
+    cue:'Set the pulley at face height. Thumbs point back at the finish.'},
+  S11:{name:'Cable woodchop (golf rotation)',group:'Core · Golf',tool:'Cable machine',
+    action:'Rotate from high diagonally down across the body to low, with the hips leading the turn.',
+    cue:'Turn hips and shoulders together and keep the arms long. Control the handle on the way back.'},
+  S14:{name:'Bent-over reverse fly',group:'Shoulders · Back',tool:'Dumbbells',
+    action:'Hinge forward with arms hanging. Raise the arms out to the sides to shoulder height.',
+    cue:'Slight elbow bend, thumbs slightly up. Use light weight; don’t heave with the back.'},
+  S17:{name:'Reverse lunge',group:'Legs · Hips',tool:'Dumbbells (optional)',
+    action:'Step one foot back and lower until the back knee nearly touches the floor. Push through the front heel to stand.',
+    cue:'Torso tall, front knee over the ankle. Finish one side before switching.'},
+  R1:{name:'Foam roll – quads',group:'Stretch',tool:'Foam roller',
+    action:'Roll the thighs slowly from the hip toward the knee, pausing on tender spots.',
+    cue:'Support on forearms and breathe slowly. Keep the roller under the thigh, not the knee.'},
+  R2:{name:'Foam roll – hamstrings',group:'Stretch',tool:'Foam roller',
+    action:'Sit with the roller under the back of your thighs. Scoot forward and back over it.',
+    cue:'Hands behind you for support. Stay off the sit bones; roll only the hamstrings.'},
+  R3:{name:'Foam roll – upper back',group:'Stretch',tool:'Foam roller',
+    action:'Roller under your shoulder blades, arms reaching toward the head. Roll slowly up and down the upper back.',
+    cue:'Don’t roll the low back. Pause 10 seconds on tight spots and breathe out.'},
+  R4:{name:'Block chest opener',group:'Stretch',tool:'Yoga block',
+    action:'Block under the upper back. Let the arms fall open toward the floor overhead.',
+    cue:'Support your head with a folded towel if needed. Relax the ribs and breathe slowly.'},
+  R6:{name:'Child’s pose with blocks',group:'Stretch',tool:'Yoga blocks',
+    action:'Sit hips back toward the heels and reach the chest down and forward. Rest hands on blocks.',
+    cue:'Blocks take the load off your arms. Breathe into the back ribs.'},
+  R7:{name:'Block overhead lat stretch',group:'Stretch',tool:'Yoga block',
+    action:'Hold a block overhead with straight arms. Reach long, then lean gently to one side.',
+    cue:'Keep both feet grounded. Feel the stretch along the side of the body and breathe.'},
+  R8:{name:'Foam roll – calves',group:'Stretch',tool:'Foam roller',
+    action:'Roll the calf from the ankle to just below the knee. Turn the leg slightly to reach the sides.',
+    cue:'Hands support your weight. Pause 10 seconds on sore spots.'},
+  R9:{name:'Seated forward fold',group:'Stretch',tool:'Yoga block (optional)',
+    action:'Sit tall, then hinge at the hips and reach toward the feet. Let the spine round slowly if needed.',
+    cue:'Bend the knees if hamstrings are tight. Breathe into the back of the legs.'},
+  R10:{name:'Hip flexor stretch with block',group:'Stretch',tool:'Yoga block',
+    action:'Block under the back knee. Squeeze the back glute and shift the hips gently forward.',
+    cue:'Tall torso, ribs down. Keep the front knee stacked over the ankle.'}
+};
+
+const $=id=>document.getElementById(id);
+let cur={day:null,i:0,sets:0,timer:null,iv:null};
+
+function show(id){$('home').classList.toggle('hidden',id!=='home');$('player').classList.toggle('hidden',id!=='player');}
+
+function renderHome(){
+  clearTimer();
+  show('home');
+  $('week').innerHTML=ORDER.map(k=>{
+    const d=PLAN[k];
+    if(d.type==='rest')return `<div class="day rest"><b>${k}</b><small>Rest</small></div>`;
+    return `<button class="day ${d.type}" onclick="openDay('${k}')"><b>${k}</b><small>${d.type==='lift'?'Lift':'Stretch'}</small></button>`;
+  }).join('');
+  $('legend').innerHTML=ORDER.map(k=>{
+    const d=PLAN[k];
+    return `<li><span><b>${k}</b> · ${d.name}</span><span>${d.type==='rest'?'Rest':d.items.length+' moves'}</span></li>`;
+  }).join('');
+  window.scrollTo(0,0);
+}
+function openDay(k){
+  clearTimer();
+  cur={day:k,i:0,sets:0,timer:null,iv:null};
+  show('player');
+  renderPlayer();
+  window.scrollTo(0,0);
+}
+function goHome(){renderHome();}
+function prescr(it){
+  if(it.hold)return `${it.sets} × ${it.hold}-second hold${it.side?' · '+it.side:''}`;
+  return `${it.sets} × ${it.reps}${it.rest?' · rest '+it.rest+' s':''}`;
+}
+function renderPlayer(){
+  const d=PLAN[cur.day],n=d.items.length;
+  if(cur.i>=n)return renderDone();
+  const it=d.items[cur.i],ex=EX[it.ex];
+  $('dayName').textContent=`${cur.day} · ${d.name}`;
+  $('counter').textContent=`Exercise ${cur.i+1} of ${n}`;
+  $('prog').style.width=`${(cur.i/n)*100}%`;
+  $('grp').textContent=ex.group;
+  $('tool').textContent=ex.tool;
+  $('pic').src=`images/${it.ex}.png`;
+  $('pic').alt=ex.name;
+  $('name').textContent=ex.name;
+  $('prescr').textContent=prescr(it);
+  $('action').textContent=ex.action;
+  $('cue').textContent=ex.cue;
+  $('list').innerHTML=d.items.map((x,idx)=>{
+    const e=EX[x.ex];
+    const cls=idx<cur.i?'done':idx===cur.i?'cur':'';
+    return `<li class="${cls}" onclick="jump(${idx})"><span>${idx+1}. ${e.name}</span><span>${idx<cur.i?'✓':''}</span></li>`;
+  }).join('');
+  renderControls();
+}
+function renderControls(){
+  const d=PLAN[cur.day],it=d.items[cur.i],last=cur.i===d.items.length-1;
+  let h='';
+  if(cur.sets<it.sets){
+    if(it.hold){
+      if(!cur.timer)h+=`<button class="btn" onclick="startHold()">Start ${it.hold}-second hold · set ${cur.sets+1} of ${it.sets}</button>`;
+    }else{
+      h+=`<button class="btn" onclick="setDone()">Set done · ${cur.sets+1} of ${it.sets}</button>`;
+      h+=`<div class="row"><button class="btn sec" onclick="startRest()">Rest ${it.rest||60} s</button></div>`;
+    }
+  }else{
+    h+=`<button class="btn warn" onclick="finishEx()">${last?'Finish workout ✓':'Finish exercise → next exercise'}</button>`;
+  }
+  h+=`<div class="row"><button class="btn sec" onclick="prevEx()">← Previous</button><button class="btn sec" onclick="skipEx()">Skip</button></div>`;
+  $('ctrl').innerHTML=h;
+}
+function renderDone(){
+  clearTimer();
+  const d=PLAN[cur.day];
+  $('dayName').textContent=`${cur.day} · ${d.name}`;
+  $('counter').textContent='Done';
+  $('prog').style.width='100%';
+  $('grp').textContent='';
+  $('tool').textContent='';
+  $('pic').removeAttribute('src');
+  $('name').textContent='Workout complete';
+  $('prescr').textContent=`${d.items.length} exercises finished`;
+  $('action').textContent='Log the weights you used. When every set felt easy, go up 2.5 kg or 5 lb next time.';
+  $('cue').textContent='';
+  $('list').innerHTML=d.items.map((x,idx)=>`<li class="done" onclick="jump(${idx})"><span>${idx+1}. ${EX[x.ex].name}</span><span>✓</span></li>`).join('');
+  $('ctrl').innerHTML=`<button class="btn" onclick="goHome()">Back to week</button><div class="row"><button class="btn sec" onclick="openDay('${cur.day}')">Restart day</button></div>`;
+}
+
+function clearTimer(){
+  if(cur.iv)clearInterval(cur.iv);
+  cur.iv=null;cur.timer=null;
+  $('timer').classList.add('hidden');
+}
+function paintTimer(){$('timer').textContent=`${cur.timer.label} ${cur.timer.left}s`;}
+function startTimer(sec,label,cb){
+  clearTimer();
+  cur.timer={left:sec,label};
+  $('timer').classList.remove('hidden');
+  paintTimer();
+  cur.iv=setInterval(()=>{
+    cur.timer.left--;
+    if(cur.timer.left<=0){clearTimer();cb();}
+    else paintTimer();
+  },1000);
+}
+function buzz(){try{navigator.vibrate&&navigator.vibrate(150);}catch(e){}}
+function curItem(){return PLAN[cur.day].items[cur.i];}
+function startHold(){
+  const it=curItem();
+  startTimer(it.hold,'Hold',()=>{buzz();cur.sets++;renderControls();});
+  renderControls();
+}
+function setDone(){clearTimer();cur.sets++;renderControls();}
+function startRest(){
+  const it=curItem();
+  startTimer(it.rest||60,'Rest',()=>{buzz();renderControls();});
+}
+function finishEx(){clearTimer();cur.i++;cur.sets=0;renderPlayer();}
+function prevEx(){clearTimer();if(cur.i>0){cur.i--;cur.sets=0;}renderPlayer();}
+function skipEx(){clearTimer();cur.i++;cur.sets=0;renderPlayer();}
+function jump(i){clearTimer();cur.i=i;cur.sets=0;renderPlayer();}
+
+$('toggleList').onclick=()=>$('list').classList.toggle('hidden');
+renderHome();
+</script>
+</body>
+</html>
