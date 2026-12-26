@@ -274,6 +274,7 @@ function renderPlayer(){
   $('prog').style.width=`${(cur.i/n)*100}%`;
   $('grp').textContent=ex.group;
   $('tool').textContent=ex.tool;
+  $('pic').classList.remove('hidden');
   $('pic').src=`images/${it.ex}.png`;
   $('pic').alt=ex.name;
   $('name').textContent=ex.name;
@@ -311,7 +312,7 @@ function renderDone(){
   $('prog').style.width='100%';
   $('grp').textContent='';
   $('tool').textContent='';
-  $('pic').removeAttribute('src');
+  $('pic').classList.add('hidden');
   $('name').textContent='Workout complete';
   $('prescr').textContent=`${d.items.length} exercises finished`;
   $('action').textContent='Log the weights you used. When every set felt easy, go up 2.5 kg or 5 lb next time.';
