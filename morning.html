@@ -1,0 +1,260 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Morning Mobility</title>
+<style>
+:root{--bg:#f6f4ef;--card:#fff;--ink:#1d1d1f;--muted:#6b6b70;--accent:#1f7a4d;--accent2:#c2410c;--line:#e6e2d8}
+*{box-sizing:border-box}
+body{margin:0;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;background:var(--bg);color:var(--ink)}
+.wrap{max-width:520px;margin:0 auto;padding:16px}
+h1{font-size:22px;margin:4px 0 2px}
+.sub{color:var(--muted);font-size:14px;margin-bottom:14px;line-height:1.4}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px;margin-top:14px}
+.btn{font:inherit;border:0;border-radius:12px;padding:14px 16px;font-size:16px;font-weight:600;width:100%;cursor:pointer;background:var(--accent);color:#fff}
+.btn.sec{background:#eceae3;color:var(--ink)}
+.btn.warn{background:var(--accent2)}
+.row{display:flex;gap:8px;margin-top:8px}
+.row .btn{flex:1;padding:12px 10px;font-size:14px}
+.bar{height:6px;background:var(--line);border-radius:4px;overflow:hidden;margin:8px 0}
+.bar i{display:block;height:100%;width:0;background:var(--accent);transition:width .3s}
+.pic{width:100%;aspect-ratio:1/1;object-fit:contain;background:#fbfaf6;border-radius:12px;border:1px solid var(--line);display:block;margin-top:10px}
+.tag{display:inline-block;font-size:12px;background:#eef6f1;color:var(--accent);padding:3px 8px;border-radius:99px;margin-right:6px}
+.tag.tool{background:#f4f1ea;color:var(--muted)}
+.act{font-size:18px;font-weight:700;margin:10px 0 2px}
+.presc{font-size:15px;font-weight:600}
+.mv{font-size:15px;line-height:1.45;margin-top:10px}
+.mv b{color:var(--accent2)}
+.cue{color:var(--muted);font-size:14px;line-height:1.45;margin-top:6px}
+.timer{font-size:44px;font-weight:700;text-align:center;font-variant-numeric:tabular-nums;margin:10px 0 4px;color:var(--accent2)}
+.list{list-style:none;padding:0;margin:8px 0 0}
+.list li{display:flex;justify-content:space-between;gap:8px;padding:10px 4px;border-top:1px solid var(--line);font-size:15px;cursor:pointer}
+.list li.cur{color:var(--accent);font-weight:700}
+.list li.done{color:var(--muted)}
+.list li.done span:first-child{text-decoration:line-through}
+.hidden{display:none !important}
+.top{display:flex;justify-content:space-between;align-items:center;font-size:14px;color:var(--muted);margin-top:4px}
+.linkbtn{background:none;border:0;color:var(--accent);font:inherit;font-size:14px;cursor:pointer;padding:4px 0;font-weight:600}
+.focus{font-size:14px;color:var(--muted);margin-top:4px}
+.badge{display:inline-block;background:#e4f3ea;color:var(--accent);font-weight:700;padding:6px 10px;border-radius:10px;font-size:14px;margin-top:8px}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <div id="home">
+    <h1>Morning Mobility</h1>
+    <div class="sub" id="today"></div>
+
+    <div class="card">
+      <div class="act" style="margin-top:0" id="rName"></div>
+      <div class="focus" id="rFocus"></div>
+      <div id="doneBadge" class="badge hidden">Done today ✓</div>
+      <ul class="list" id="rList"></ul>
+      <div style="margin-top:12px"><button class="btn" onclick="startRoutine()">Start morning routine</button></div>
+      <div class="row"><button class="btn sec" onclick="swapRoutine()">Use the other routine</button></div>
+    </div>
+
+    <div class="card cue">
+      About 8 minutes. Breathe slowly, move only to the point of gentle tension, and never bounce. Keep the screen awake while you go. Add this page to your phone’s home screen for one-tap access.
+    </div>
+  </div>
+
+  <div id="player" class="hidden">
+    <div class="top">
+      <button class="linkbtn" onclick="goHome()">&larr; Home</button>
+      <span id="counter"></span>
+    </div>
+    <div class="bar"><i id="prog"></i></div>
+
+    <div class="card">
+      <div><span class="tag" id="grp"></span><span class="tag tool" id="tool"></span></div>
+      <img class="pic" id="pic" alt="">
+      <div class="act" id="name"></div>
+      <div class="presc" id="prescr"></div>
+      <div class="mv"><b>Movement:</b> <span id="action"></span></div>
+      <div class="cue" id="cue"></div>
+      <div class="timer hidden" id="timer"></div>
+      <div id="ctrl" style="margin-top:12px"></div>
+    </div>
+  </div>
+
+</div>
+
+<script>
+/* Routine A on odd days of the month, Routine B on even days. Each item is a hold (seconds per round, rounds = sets) or a rep set. */
+const ROUTINES={
+  A:{name:'Thoracic & Hip Opener',focus:'Thoracic spine, chest, shoulders, hips',items:[
+    {ex:'M2',sets:2,reps:'8 slow reps each side'},
+    {ex:'R4',sets:1,hold:60},
+    {ex:'R7',sets:2,hold:30,side:'each side'},
+    {ex:'R10',sets:2,hold:45,side:'each side'},
+    {ex:'R6',sets:1,hold:60}
+  ]},
+  B:{name:'Shoulder & Hip Reset',focus:'Upper back, shoulders, hips, hamstrings',items:[
+    {ex:'R3',sets:1,hold:60},
+    {ex:'M6',sets:2,reps:'15 slow pull-aparts'},
+    {ex:'M1',sets:2,reps:'6 each side, slow'},
+    {ex:'R9',sets:1,hold:60},
+    {ex:'M3',sets:2,reps:'8 slow squats, 3-second pause at bottom (bodyweight is fine)'}
+  ]}
+};
+
+const EX={
+  M1:{name:'Half-kneeling hip flexor reach',group:'Hips · Shoulders',tool:'Bodyweight',
+    action:'Reach both arms overhead, then lower. Push the hips gently forward.',
+    cue:'Squeeze the back glute and keep ribs down so the stretch goes into the front of the hip.'},
+  M2:{name:'Quadruped thoracic rotation',group:'Thoracic',tool:'Bodyweight',
+    action:'Start with one hand under the chest. Rotate and reach that arm up toward the ceiling.',
+    cue:'Follow the reaching hand with your eyes. Hips stay still; the movement comes from the upper back.'},
+  M3:{name:'Goblet squat hold',group:'Hips',tool:'Bodyweight or light dumbbell',
+    action:'Sit the hips down and back until thighs are near parallel, then stand.',
+    cue:'Heels down, chest tall. Use a counterweight in front if it helps you sit deeper.'},
+  M6:{name:'Band pull-apart',group:'Shoulders · Upper back',tool:'Resistance band',
+    action:'Arms straight at shoulder height. Pull the band apart and back toward you.',
+    cue:'Keep elbows straight and shoulders away from the ears. Squeeze the shoulder blades together.'},
+  R3:{name:'Foam roll – upper back',group:'Thoracic',tool:'Foam roller',
+    action:'Roller under your shoulder blades, arms reaching toward the head. Roll slowly up and down the upper back.',
+    cue:'Don’t roll the low back. Pause 10 seconds on tight spots and breathe out.'},
+  R4:{name:'Block chest opener',group:'Thoracic · Chest',tool:'Yoga block',
+    action:'Block under the upper back. Let the arms fall open toward the floor overhead.',
+    cue:'Support your head with a folded towel if needed. Relax the ribs and breathe slowly.'},
+  R6:{name:'Child’s pose with blocks',group:'Hips · Back',tool:'Yoga blocks',
+    action:'Sit hips back toward the heels and reach the chest down and forward. Rest hands on blocks.',
+    cue:'Blocks take the load off your arms. Breathe into the back ribs.'},
+  R7:{name:'Block overhead lat stretch',group:'Shoulders · Side body',tool:'Yoga block',
+    action:'Hold a block overhead with straight arms. Reach long, then lean gently to one side.',
+    cue:'Keep both feet grounded. Feel the stretch along the side of the body and breathe.'},
+  R9:{name:'Seated forward fold',group:'Hips · Hamstrings',tool:'Yoga block (optional)',
+    action:'Sit tall, then hinge at the hips and reach toward the feet. Let the spine round slowly if needed.',
+    cue:'Bend the knees if hamstrings are tight. Breathe into the back of the legs.'},
+  R10:{name:'Hip flexor stretch with block',group:'Hips',tool:'Yoga block',
+    action:'Block under the back knee. Squeeze the back glute and shift the hips gently forward.',
+    cue:'Tall torso, ribs down. Keep the front knee stacked over the ankle.'}
+};
+
+const $=id=>document.getElementById(id);
+const DAYS=['Sun','Mon','Tue','Wed','Thu','Fri','Sat'];
+let key=null;
+let cur={routine:null,i:0,sets:0,timer:null,iv:null};
+
+function todayKey(){return new Date().toDateString();}
+function doneToday(){try{return localStorage.getItem('morning-done')===todayKey();}catch(e){return false;}}
+function markDone(){try{localStorage.setItem('morning-done',todayKey());}catch(e){}}
+function defaultRoutine(){return new Date().getDate()%2===1?'A':'B';}
+let pick=null;
+
+function show(id){$('home').classList.toggle('hidden',id!=='home');$('player').classList.toggle('hidden',id!=='player');}
+
+function renderHome(){
+  clearTimer();
+  show('home');
+  if(!pick)pick=defaultRoutine();
+  const d=new Date();
+  $('today').textContent=`${DAYS[d.getDay()]} · ${d.toLocaleDateString(undefined,{month:'long',day:'numeric'})}`;
+  const r=ROUTINES[pick];
+  $('rName').textContent=r.name;
+  $('rFocus').textContent=r.focus;
+  $('doneBadge').classList.toggle('hidden',!doneToday());
+  $('rList').innerHTML=r.items.map((x,idx)=>{
+    const e=EX[x.ex];
+    const t=x.hold?`${x.sets} × ${x.hold}s${x.side?' '+x.side:''}`:`${x.sets} × ${x.reps}`;
+    return `<li onclick="openAt(${idx})"><span>${idx+1}. ${e.name}</span><span style="color:#6b6b70;font-size:13px">${t}</span></li>`;
+  }).join('');
+  window.scrollTo(0,0);
+}
+function swapRoutine(){pick=pick==='A'?'B':'A';renderHome();}
+function startRoutine(){openAt(0);}
+function openAt(i){
+  clearTimer();
+  cur={routine:pick,i:i,sets:0,timer:null,iv:null};
+  show('player');
+  renderPlayer();
+  window.scrollTo(0,0);
+}
+function goHome(){renderHome();}
+function prescr(it){
+  if(it.hold)return `${it.sets} × ${it.hold}-second hold${it.side?' · '+it.side:''}`;
+  return `${it.sets} × ${it.reps}`;
+}
+function renderPlayer(){
+  const r=ROUTINES[cur.routine],n=r.items.length;
+  if(cur.i>=n)return renderDone();
+  const it=r.items[cur.i],ex=EX[it.ex];
+  $('counter').textContent=`${cur.i+1} of ${n}`;
+  $('prog').style.width=`${(cur.i/n)*100}%`;
+  $('grp').textContent=ex.group;
+  $('tool').textContent=ex.tool;
+  $('pic').classList.remove('hidden');
+  $('pic').src=`images/${it.ex}.png`;
+  $('pic').alt=ex.name;
+  $('name').textContent=ex.name;
+  $('prescr').textContent=prescr(it);
+  $('action').textContent=ex.action;
+  $('cue').textContent=ex.cue;
+  renderControls();
+}
+function renderControls(){
+  const r=ROUTINES[cur.routine],it=r.items[cur.i],last=cur.i===r.items.length-1;
+  let h='';
+  if(cur.sets<it.sets){
+    if(it.hold){
+      if(!cur.timer)h+=`<button class="btn" onclick="startHold()">Start ${it.hold}-second hold · round ${cur.sets+1} of ${it.sets}</button>`;
+    }else{
+      h+=`<button class="btn" onclick="setDone()">Set done · ${cur.sets+1} of ${it.sets}</button>`;
+    }
+  }else{
+    h+=`<button class="btn warn" onclick="finishEx()">${last?'Finish routine ✓':'Next stretch →'}</button>`;
+  }
+  h+=`<div class="row"><button class="btn sec" onclick="prevEx()">← Previous</button><button class="btn sec" onclick="skipEx()">Skip</button></div>`;
+  $('ctrl').innerHTML=h;
+}
+function renderDone(){
+  clearTimer();
+  markDone();
+  $('counter').textContent='Done';
+  $('prog').style.width='100%';
+  $('grp').textContent='';
+  $('tool').textContent='';
+  $('pic').classList.add('hidden');
+  $('name').textContent='Morning routine complete';
+  $('prescr').textContent='Done for today ✓';
+  $('action').textContent='Move through the rest of your day with that range. Come back tomorrow for the other routine.';
+  $('cue').textContent='';
+  $('ctrl').innerHTML=`<button class="btn" onclick="goHome()">Back home</button>`;
+}
+
+function clearTimer(){
+  if(cur.iv)clearInterval(cur.iv);
+  cur.iv=null;cur.timer=null;
+  $('timer').classList.add('hidden');
+}
+function paintTimer(){$('timer').textContent=`${cur.timer.label} ${cur.timer.left}s`;}
+function startTimer(sec,label,cb){
+  clearTimer();
+  cur.timer={left:sec,label};
+  $('timer').classList.remove('hidden');
+  paintTimer();
+  cur.iv=setInterval(()=>{
+    cur.timer.left--;
+    if(cur.timer.left<=0){clearTimer();cb();}
+    else paintTimer();
+  },1000);
+}
+function buzz(){try{navigator.vibrate&&navigator.vibrate(150);}catch(e){}}
+function curItem(){return ROUTINES[cur.routine].items[cur.i];}
+function startHold(){
+  const it=curItem();
+  startTimer(it.hold,'Hold',()=>{buzz();cur.sets++;renderControls();});
+  renderControls();
+}
+function setDone(){clearTimer();cur.sets++;renderControls();}
+function finishEx(){clearTimer();cur.i++;cur.sets=0;renderPlayer();}
+function prevEx(){clearTimer();if(cur.i>0){cur.i--;cur.sets=0;}renderPlayer();}
+function skipEx(){clearTimer();cur.i++;cur.sets=0;renderPlayer();}
+
+renderHome();
+</script>
+</body>
+</html>
