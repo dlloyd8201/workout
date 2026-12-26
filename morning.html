@@ -54,7 +54,7 @@ h1{font-size:22px;margin:4px 0 2px}
       <div id="doneBadge" class="badge hidden">Done today ✓</div>
       <ul class="list" id="rList"></ul>
       <div style="margin-top:12px"><button class="btn" onclick="startRoutine()">Start morning routine</button></div>
-      <div class="row"><button class="btn sec" onclick="swapRoutine()">Use the other routine</button></div>
+      <div class="row"><button class="btn sec" onclick="swapRoutine()">Switch to the next routine</button></div>
     </div>
 
     <div class="card cue">
@@ -84,14 +84,14 @@ h1{font-size:22px;margin:4px 0 2px}
 </div>
 
 <script>
-/* Routine A on odd days of the month, Routine B on even days. Each item is a hold (seconds per round, rounds = sets) or a rep set. */
+/* Routines rotate daily: A, B, then C. Each item is a hold (seconds per round, rounds = sets) or a rep set. */
 const ROUTINES={
   A:{name:'Thoracic & Hip Opener',focus:'Thoracic spine, chest, shoulders, hips',items:[
     {ex:'M2',sets:2,reps:'8 slow reps each side'},
     {ex:'R4',sets:1,hold:60},
     {ex:'R7',sets:2,hold:30,side:'each side'},
     {ex:'R10',sets:2,hold:45,side:'each side'},
-    {ex:'R6',sets:1,hold:60}
+    {ex:'CHAIR',sets:1,hold:45}
   ]},
   B:{name:'Shoulder & Hip Reset',focus:'Upper back, shoulders, hips, hamstrings',items:[
     {ex:'R3',sets:1,hold:60},
@@ -99,6 +99,13 @@ const ROUTINES={
     {ex:'M1',sets:2,reps:'6 each side, slow'},
     {ex:'R9',sets:1,hold:60},
     {ex:'M3',sets:2,reps:'8 slow squats, 3-second pause at bottom (bodyweight is fine)'}
+  ]},
+  C:{name:'Rotation & Shoulder Opener',focus:'Thoracic rotation, hips, chest, shoulder internal rotation',items:[
+    {ex:'OPENBOOK',sets:2,hold:30,side:'each side'},
+    {ex:'H90',sets:2,reps:'8 slow switches'},
+    {ex:'DOORWAY',sets:1,hold:45},
+    {ex:'SLEEPER',sets:2,hold:30,side:'each side'},
+    {ex:'WGS',sets:2,reps:'5 each side, slow'}
   ]}
 };
 
@@ -130,6 +137,24 @@ const EX={
   R9:{name:'Seated forward fold',group:'Hips · Hamstrings',tool:'Yoga block (optional)',
     action:'Sit tall, then hinge at the hips and reach toward the feet. Let the spine round slowly if needed.',
     cue:'Bend the knees if hamstrings are tight. Breathe into the back of the legs.'},
+  H90:{name:'90/90 hip switch',group:'Hips · Golf rotation',tool:'Bodyweight',
+    action:'Sit with both knees bent at 90 degrees, one in front and one to the side. Rotate the hips to switch which knee is in front.',
+    cue:'Keep the torso tall and move slowly. Lean forward only as far as the hips allow.'},
+  OPENBOOK:{name:'Side-lying open book',group:'Thoracic',tool:'Bodyweight',
+    action:'Lie on one side, knees stacked and bent, arms together in front. Open the top arm up and back toward the floor, rotating the upper back.',
+    cue:'Keep knees together and let the head follow the hand. Breathe out as you open.'},
+  DOORWAY:{name:'Doorway chest stretch',group:'Chest · Shoulders',tool:'Doorway',
+    action:'Stand in a doorway with forearms on the frame at shoulder height. Step through and gently lean the chest forward.',
+    cue:'Keep the ribs down and don’t arch the low back. Feel the stretch across the chest and front of the shoulders.'},
+  SLEEPER:{name:'Sleeper shoulder stretch',group:'Shoulders',tool:'Bodyweight',
+    action:'Lie on one side, bottom elbow bent to 90 degrees. Use the other hand to gently press the forearm down toward the floor.',
+    cue:'Stop at the first firm stretch. Keep the shoulder blade on the mat and breathe slowly.'},
+  WGS:{name:'World’s greatest stretch',group:'Hips · Thoracic',tool:'Bodyweight',
+    action:'Deep lunge with one hand on the mat inside the front foot. Rotate the other arm up toward the ceiling, opening the chest and hips.',
+    cue:'Keep the front knee over the ankle. Move slowly and let the reaching arm guide the rotation.'},
+  CHAIR:{name:'Standing thoracic extension over chair',group:'Thoracic',tool:'Sturdy chair',
+    action:'Stand with hands behind the head and the upper back draped gently over a chair back. Arch the upper back backward.',
+    cue:'Keep the chair stable and the low back neutral. Only arch as far as the upper back allows.'},
   R10:{name:'Hip flexor stretch with block',group:'Hips',tool:'Yoga block',
     action:'Block under the back knee. Squeeze the back glute and shift the hips gently forward.',
     cue:'Tall torso, ribs down. Keep the front knee stacked over the ankle.'}
@@ -143,7 +168,8 @@ let cur={routine:null,i:0,sets:0,timer:null,iv:null};
 function todayKey(){return new Date().toDateString();}
 function doneToday(){try{return localStorage.getItem('morning-done')===todayKey();}catch(e){return false;}}
 function markDone(){try{localStorage.setItem('morning-done',todayKey());}catch(e){}}
-function defaultRoutine(){return new Date().getDate()%2===1?'A':'B';}
+const ORDER3=['A','B','C'];
+function defaultRoutine(){return ORDER3[new Date().getDate()%3];}
 let pick=null;
 
 function show(id){$('home').classList.toggle('hidden',id!=='home');$('player').classList.toggle('hidden',id!=='player');}
@@ -165,7 +191,7 @@ function renderHome(){
   }).join('');
   window.scrollTo(0,0);
 }
-function swapRoutine(){pick=pick==='A'?'B':'A';renderHome();}
+function swapRoutine(){pick=ORDER3[(ORDER3.indexOf(pick)+1)%3];renderHome();}
 function startRoutine(){openAt(0);}
 function openAt(i){
   clearTimer();
