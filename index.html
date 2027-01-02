@@ -98,16 +98,11 @@ h1{font-size:22px;margin:4px 0 2px}
 const ORDER=['Mon','Tue','Wed','Thu','Fri','Sat','Sun'];
 
 const PLAN={
-  Mon:{name:'Chest & Shoulders',type:'lift',items:[
-    {ex:'M1',sets:2,reps:'6 each side'},
-    {ex:'M2',sets:2,reps:'8 each side'},
-    {ex:'M6',sets:2,reps:'15'},
+  Mon:{name:'Chest (push)',type:'lift',items:[
     {ex:'S1',sets:3,reps:'8–10',rest:90},
     {ex:'S2',sets:3,reps:'8–10',rest:90},
     {ex:'S3',sets:3,reps:'12',rest:60},
-    {ex:'S4',sets:3,reps:'8–10',rest:90},
-    {ex:'S5',sets:3,reps:'12–15',rest:60},
-    {ex:'S6',sets:3,reps:'10 each side',rest:60}
+    {ex:'S4',sets:3,reps:'8–10',rest:90}
   ]},
   Tue:{name:'Roll & Release',type:'stretch',items:[
     {ex:'R1',sets:1,hold:60,side:'each leg'},
@@ -116,14 +111,11 @@ const PLAN={
     {ex:'R10',sets:1,hold:45,side:'each side'},
     {ex:'R4',sets:1,hold:60}
   ]},
-  Wed:{name:'Back & Hips',type:'lift',items:[
-    {ex:'M2',sets:2,reps:'8 each side'},
-    {ex:'M3',sets:2,reps:'8, 3-second pause at bottom'},
+  Wed:{name:'Shoulders & Back (pull)',type:'lift',items:[
     {ex:'S7',sets:3,reps:'10',rest:90},
     {ex:'S8',sets:3,reps:'10',rest:90},
-    {ex:'S9',sets:3,reps:'10',rest:90},
     {ex:'S10',sets:3,reps:'15',rest:60},
-    {ex:'S11',sets:3,reps:'10 each side',rest:60}
+    {ex:'S14',sets:3,reps:'12',rest:60}
   ]},
   Thu:{name:'Hips, Calves & Open',type:'stretch',items:[
     {ex:'R8',sets:1,hold:60,side:'each leg'},
@@ -132,24 +124,17 @@ const PLAN={
     {ex:'R9',sets:1,hold:60},
     {ex:'R7',sets:2,hold:30,side:'each side'}
   ]},
-  Fri:{name:'Shoulders & Back',type:'lift',items:[
+  Fri:{name:'Legs & Hips',type:'lift',items:[
     {ex:'M1',sets:2,reps:'6 each side'},
-    {ex:'M6',sets:2,reps:'15'},
-    {ex:'S4',sets:3,reps:'8',rest:90},
-    {ex:'S5',sets:3,reps:'12',rest:60},
-    {ex:'S14',sets:3,reps:'12',rest:60},
-    {ex:'S7',sets:3,reps:'10',rest:90},
-    {ex:'S8',sets:3,reps:'10',rest:90},
-    {ex:'S10',sets:3,reps:'15',rest:60}
-  ]},
-  Sat:{name:'Golf Power & Full Body',type:'lift',items:[
-    {ex:'M3',sets:2,reps:'8'},
-    {ex:'M2',sets:2,reps:'8 each side'},
-    {ex:'S17',sets:3,reps:'8 each side',rest:90},
+    {ex:'M3',sets:3,reps:'8, 3-second pause at bottom',rest:90},
     {ex:'S9',sets:3,reps:'10',rest:90},
-    {ex:'S3',sets:3,reps:'12',rest:60},
-    {ex:'S11',sets:3,reps:'10 each side',rest:60},
-    {ex:'S6',sets:3,reps:'10 each side',rest:60}
+    {ex:'S17',sets:3,reps:'8 each side',rest:90}
+  ]},
+  Sat:{name:'Forearms',type:'lift',items:[
+    {ex:'F1',sets:3,reps:'15',rest:60},
+    {ex:'F2',sets:3,reps:'15',rest:60},
+    {ex:'F3',sets:3,reps:'10',rest:60},
+    {ex:'F4',sets:3,hold:40}
   ]},
   Sun:{name:'Rest',type:'rest',items:[]}
 };
@@ -206,6 +191,18 @@ const EX={
   S17:{name:'Reverse lunge',group:'Legs · Hips',tool:'Dumbbells (optional)',
     action:'Step one foot back and lower until the back knee nearly touches the floor. Push through the front heel to stand.',
     cue:'Torso tall, front knee over the ankle. Finish one side before switching.'},
+  F1:{name:'Seated wrist curl',group:'Forearms',tool:'Dumbbell',
+    action:'Sit with forearms resting on your thighs, palms up, wrists over the knees. Curl the weight up by bending only the wrists.',
+    cue:'Let the weight roll into the fingertips, then curl up slowly. Don’t let the forearm lift off the leg.'},
+  F2:{name:'Reverse wrist curl',group:'Forearms',tool:'Dumbbell',
+    action:'Sit with forearms on your thighs, palms facing down. Raise the back of the hand up by bending only the wrists.',
+    cue:'Use a light weight. Lower slowly until the wrist is fully stretched.'},
+  F3:{name:'Dumbbell hammer curl',group:'Forearms',tool:'Dumbbells',
+    action:'Stand with dumbbells at your sides, palms facing in. Curl both up while keeping the thumbs pointing up.',
+    cue:'Keep the elbows tucked at your sides. Lower slowly and don’t swing.'},
+  F4:{name:'Farmer carry',group:'Forearms · Grip',tool:'Dumbbells or kettlebells',
+    action:'Hold a heavy dumbbell in each hand. Stand tall and walk at a steady pace, keeping the shoulders down.',
+    cue:'Squeeze the handles hard. Set the weight down if your grip gives out.'},
   R1:{name:'Foam roll – quads',group:'Stretch',tool:'Foam roller',
     action:'Roll the thighs slowly from the hip toward the knee, pausing on tender spots.',
     cue:'Support on forearms and breathe slowly. Keep the roller under the thigh, not the knee.'},
